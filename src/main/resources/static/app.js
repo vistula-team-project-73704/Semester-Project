@@ -6,9 +6,11 @@ const healthTextEl = document.getElementById("healthText");
 const categoryListEl = document.getElementById("categoryList");
 const taskCategorySelect = document.getElementById("taskCategory");
 const editTaskCategorySelect = document.getElementById("editTaskCategory");
+const filterSearchInput = document.getElementById("filterSearch");
 const filterCategorySelect = document.getElementById("filterCategory");
 const filterStatusSelect = document.getElementById("filterStatus");
 const filterPrioritySelect = document.getElementById("filterPriority");
+const exportCsvBtn = document.getElementById("exportCsvBtn");
 const taskListEl = document.getElementById("taskList");
 const editModalEl = document.getElementById("editModal");
 
@@ -39,6 +41,23 @@ async function parseErrorMessage(response, fallback) {
     } catch {
         return fallback;
     }
+}
+
+function buildFilterParams() {
+    const params = new URLSearchParams();
+    if (filterSearchInput && filterSearchInput.value.trim()) {
+        params.append("search", filterSearchInput.value.trim());
+    }
+    if (filterCategorySelect.value !== "all") {
+        params.append("categoryId", filterCategorySelect.value);
+    }
+    if (filterStatusSelect.value === "true" || filterStatusSelect.value === "false") {
+        params.append("completed", filterStatusSelect.value);
+    }
+    if (filterPrioritySelect.value !== "all") {
+        params.append("priority", filterPrioritySelect.value);
+    }
+    return params;
 }
 
 async function loadHealth() {
@@ -90,17 +109,7 @@ function renderCategories() {
 }
 
 async function loadTasks() {
-    const params = new URLSearchParams();
-    if (filterCategorySelect.value !== "all") {
-        params.append("categoryId", filterCategorySelect.value);
-    }
-    if (filterStatusSelect.value === "true" || filterStatusSelect.value === "false") {
-        params.append("completed", filterStatusSelect.value);
-    }
-    if (filterPrioritySelect.value !== "all") {
-        params.append("priority", filterPrioritySelect.value);
-    }
-
+    const params = buildFilterParams();
     const query = params.toString() ? `?${params.toString()}` : "";
     const res = await fetch(`/api/tasks${query}`);
     if (!res.ok) {
@@ -295,14 +304,23 @@ window.deleteTask = async function (id) {
     }
 };
 
+filterSearchInput?.addEventListener("input", () => loadTasks().catch(e => showBanner(e.message, "error")));
 filterCategorySelect.addEventListener("change", () => loadTasks().catch(e => showBanner(e.message, "error")));
 filterStatusSelect.addEventListener("change", () => loadTasks().catch(e => showBanner(e.message, "error")));
 filterPrioritySelect.addEventListener("change", () => loadTasks().catch(e => showBanner(e.message, "error")));
+
 document.getElementById("resetFiltersBtn").addEventListener("click", () => {
+    if (filterSearchInput) filterSearchInput.value = "";
     filterCategorySelect.value = "all";
     filterStatusSelect.value = "all";
     filterPrioritySelect.value = "all";
     loadTasks().catch(e => showBanner(e.message, "error"));
+});
+
+exportCsvBtn?.addEventListener("click", () => {
+    const params = buildFilterParams();
+    const query = params.toString() ? `?${params.toString()}` : "";
+    window.location.href = `/api/tasks/export/csv${query}`;
 });
 
 (async function init() {

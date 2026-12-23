@@ -1,12 +1,12 @@
 package pl.vistula.taskmanager.controller;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -15,6 +15,7 @@ import org.springframework.test.web.servlet.MvcResult;
 
 import java.nio.file.Path;
 
+import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.greaterThanOrEqualTo;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
@@ -23,6 +24,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -157,5 +160,92 @@ class TaskManagerApiIntegrationTest {
 
         mockMvc.perform(delete("/api/categories/{id}", categoryId))
                 .andExpect(status().isNoContent());
+    }
+
+    @Test
+    void searchFilterMatchesTitleAndDescriptionCaseInsensitively() throws Exception {
+        MvcResult catResult = mockMvc.perform(post("/api/categories")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"SearchTest\"}"))
+                .andExpect(status().isCreated())
+                .andReturn();
+        long categoryId = objectMapper.readTree(catResult.getResponse().getContentAsString()).get("id").asLong();
+
+        String createTaskBody = """
+                {
+                  "title": "Prepare Cryptography Slides",
+                  "description": "Include RSA and AES examples",
+                  "categoryId": %d,
+                  "priority": "HIGH",
+                  "dueDate": "2027-02-01"
+                }
+                """.formatted(categoryId);
+
+        MvcResult taskResult = mockMvc.perform(post("/api/tasks")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(createTaskBody))
+                .andExpect(status().isCreated())
+                .andReturn();
+        long taskId = objectMapper.readTree(taskResult.getResponse().getContentAsString()).get("id").asLong();
+
+        // Match by lowercase title keyword
+        mockMvc.perform(get("/api/tasks").param("search", "  cryptography  "))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].id", is((int) taskId)));
+
+        // Match by lowercase description keyword
+        mockMvc.perform(get("/api/tasks").param("search", "rsa and aes"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].id", is((int) taskId)));
+
+        // Non-matching keyword returns empty array
+        mockMvc.perform(get("/api/tasks").param("search", "xyznonexistent"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(0)));
+
+        // Clean up
+        mockMvc.perform(delete("/api/tasks/{id}", taskId)).andExpect(status().isNoContent());
+        mockMvc.perform(delete("/api/categories/{id}", categoryId)).andExpect(status().isNoContent());
+    }
+
+    @Test
+    void exportTasksAsCsvReturnsValidCsvWithHeadersAndEscaping() throws Exception {
+        MvcResult catResult = mockMvc.perform(post("/api/categories")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"ExportTest\"}"))
+                .andExpect(status().isCreated())
+                .andReturn();
+        long categoryId = objectMapper.readTree(catResult.getResponse().getContentAsString()).get("id").asLong();
+
+        String createTaskBody = """
+                {
+                  "title": "Review \\"Alpha\\", Beta",
+                  "description": "CSV export check, line 1",
+                  "categoryId": %d,
+                  "priority": "LOW",
+                  "dueDate": "2027-03-10"
+                }
+                """.formatted(categoryId);
+
+        MvcResult taskResult = mockMvc.perform(post("/api/tasks")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(createTaskBody))
+                .andExpect(status().isCreated())
+                .andReturn();
+        long taskId = objectMapper.readTree(taskResult.getResponse().getContentAsString()).get("id").asLong();
+
+        mockMvc.perform(get("/api/tasks/export/csv").param("categoryId", String.valueOf(categoryId)))
+                .andExpect(status().isOk())
+                .andExpect(header().string(HttpHeaders.CONTENT_TYPE, containsString("text/csv")))
+                .andExpect(header().string(HttpHeaders.CONTENT_DISPOSITION, is("attachment; filename=\"tasks-export.csv\"")))
+                .andExpect(content().string(containsString("id,title,description,category,priority,completed,dueDate")))
+                .andExpect(content().string(containsString("\"Review \"\"Alpha\"\", Beta\"")))
+                .andExpect(content().string(containsString("\"CSV export check, line 1\"")));
+
+        // Clean up
+        mockMvc.perform(delete("/api/tasks/{id}", taskId)).andExpect(status().isNoContent());
+        mockMvc.perform(delete("/api/categories/{id}", categoryId)).andExpect(status().isNoContent());
     }
 }

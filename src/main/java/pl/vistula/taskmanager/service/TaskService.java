@@ -24,14 +24,37 @@ public class TaskService {
         this.dataStore = dataStore;
     }
 
-    public List<TaskResponse> getTasks(Long categoryId, Boolean completed, Priority priority) {
+    public List<TaskResponse> getTasks(Long categoryId, Boolean completed, Priority priority, String search) {
         Map<Long, String> categoryNames = buildCategoryNameMap();
+        String keyword = (search != null && !search.isBlank()) ? search.trim().toLowerCase() : null;
+
         return dataStore.findAllTasks().stream()
                 .filter(task -> categoryId == null || categoryId.equals(task.getCategoryId()))
                 .filter(task -> completed == null || task.isCompleted() == completed)
                 .filter(task -> priority == null || task.getPriority() == priority)
+                .filter(task -> keyword == null
+                        || (task.getTitle() != null && task.getTitle().toLowerCase().contains(keyword))
+                        || (task.getDescription() != null && task.getDescription().toLowerCase().contains(keyword)))
                 .map(task -> toResponse(task, categoryNames))
                 .toList();
+    }
+
+    public String exportTasksAsCsv(Long categoryId, Boolean completed, Priority priority, String search) {
+        List<TaskResponse> tasks = getTasks(categoryId, completed, priority, search);
+        StringBuilder csv = new StringBuilder();
+        csv.append("id,title,description,category,priority,completed,dueDate\n");
+
+        for (TaskResponse task : tasks) {
+            csv.append(task.id() != null ? task.id() : "").append(",")
+                    .append(escapeCsv(task.title())).append(",")
+                    .append(escapeCsv(task.description())).append(",")
+                    .append(escapeCsv(task.categoryName())).append(",")
+                    .append(task.priority() != null ? task.priority().name() : "").append(",")
+                    .append(task.completed()).append(",")
+                    .append(task.dueDate() != null ? task.dueDate().toString() : "")
+                    .append("\n");
+        }
+        return csv.toString();
     }
 
     public TaskResponse getTaskById(Long id) {
@@ -107,6 +130,15 @@ public class TaskService {
         }
         String trimmed = text.trim();
         return trimmed.isEmpty() ? null : trimmed;
+    }
+
+    private String escapeCsv(String value) {
+        if (value == null) {
+            return "";
+        }
+        boolean needsQuotes = value.contains(",") || value.contains("\"") || value.contains("\n") || value.contains("\r");
+        String escaped = value.replace("\"", "\"\"");
+        return needsQuotes ? "\"" + escaped + "\"" : escaped;
     }
 
     private TaskResponse toResponse(Task task, Map<Long, String> categoryNames) {
