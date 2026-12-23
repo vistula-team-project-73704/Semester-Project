@@ -45,21 +45,39 @@
             <div class="stat-value" id="completionRate">-</div>
             <div class="stat-label">Completion Rate</div>
         </div>
+        <div class="stat-card" id="overdueTasksCard">
+            <div class="stat-value" id="overdueTasks">-</div>
+            <div class="stat-label">Overdue Tasks</div>
+        </div>
+    </section>
+
+    <section class="panel">
+        <h2>Tasks by Priority</h2>
+        <div id="priorityBreakdown" class="priority-breakdown">
+            <p class="subtitle">Loading priority breakdown...</p>
+        </div>
+    </section>
+
+    <section class="panel">
+        <h2>Overdue Tasks</h2>
+        <div id="overdueTasksContainer">
+            <p class="subtitle">Loading overdue tasks...</p>
+        </div>
     </section>
 
     <section class="panel">
         <h2>Tasks per Category</h2>
         <table class="category-stats-table">
             <thead>
-                <tr>
-                    <th>Category</th>
-                    <th>Total Tasks</th>
-                    <th>Completed</th>
-                    <th>Remaining</th>
-                </tr>
+            <tr>
+                <th>Category</th>
+                <th>Total Tasks</th>
+                <th>Completed</th>
+                <th>Remaining</th>
+            </tr>
             </thead>
             <tbody id="categoryStatsBody">
-                <tr><td colspan="4" style="color:var(--muted);">Loading statistics...</td></tr>
+            <tr><td colspan="4" style="color:var(--muted);">Loading statistics...</td></tr>
             </tbody>
         </table>
     </section>
