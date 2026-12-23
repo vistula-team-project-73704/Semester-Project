@@ -3,8 +3,7 @@
 **Course:** Team Project – IT (Vistula University)  
 **Team Members:**
 - **Ndayishimiye Birezi Prince** — Student ID: `73704` (Backend Architecture, Java 21 Spring Boot REST API, JSON Cache Storage, Frontend Dashboard, Docker/Deployment Setup, Core Integration Tests)
-- **Lwandile Nonhle Sibanda** — Student ID: `73206` (Statistics Analytics Extensions, Keyword Search & CSV Export, Priority & Overdue Tracking — see [Collaborator Pull Request Instructions](./docs/TEAMMATE_PR_INSTRUCTIONS.md))
-
+- **Lwandile Nonhle Sibanda** — Student ID: `73206` Keyword search filter & CSV export API/UI (`GET /api/tasks?search=...`, `GET /api/tasks/export/csv`), priority breakdown & overdue task analytics (`GET /api/statistics`), upgraded `statistics.html` dashboard, JUnit 5 integration tests, and documentation/screenshot updates.
 --
 
 ## Deployed Application
@@ -202,8 +201,12 @@ Tests verify:
 ---
 
 ## Team Collaboration & Pull Requests
+Both collaborator Pull Requests (by Student ID 73206) are completed:
 
-Detailed step-by-step instructions for the two remaining collaborator Pull Requests (by Student ID `73206`) are documented in [`docs/TEAMMATE_PR_INSTRUCTIONS.md`](./docs/TEAMMATE_PR_INSTRUCTIONS.md):
+PR #1 (feature/task-search-and-csv-export): Added case-insensitive keyword search (GET /api/tasks?search=...), RFC-style CSV export (GET /api/tasks/export/csv), #filterSearch and #exportCsvBtn UI controls, and JUnit 5 integration tests.
 
-1. **PR #1 (`feature/task-search-and-csv-export`):** Keyword search (`GET /api/tasks?search=...`) + CSV export endpoint (`GET /api/tasks/export/csv`) + UI search/export controls + JUnit tests. — *Pending PR*
-2. **PR #2 (`feature/priority-analytics-and-overdue-alerts`):** Priority breakdown & overdue task alerts in `GET /api/statistics` + upgraded `statistics.html` dashboard + JUnit tests + updated screenshots. — *Pending PR*
+https://github.com/vistula-team-project-73704/Semester-Project/pull/1
+
+PR #2 (feature/priority-analytics-and-overdue-alerts): Added overdueTasks, tasksByPriority, and overdueTaskList to GET /api/statistics, upgraded statistics.html with an overdue KPI card, priority progress bars, and overdue task table, added JUnit 5 tests, and updated documentation/screenshots.
+
+https://github.com/vistula-team-project-73704/Semester-Project/pull/2
