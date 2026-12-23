@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: vistula-task-manager-73704
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATA_FILE_PATH
+        value: /app/data/task-manager-data.json
