@@ -3,7 +3,7 @@
 **Course:** Team Project – IT (Vistula University)  
 **Team Members:**
 - **Ndayishimiye Birezi Prince** — Student ID: `73704` (Backend Architecture, Java 21 Spring Boot REST API, JSON Cache Storage, Frontend Dashboard, Docker/Deployment Setup, Core Integration Tests)
-- **Lwandile Nonhle Sibanda** — Student ID: `73206` (Statistics Analytics Extensions, Keyword Search & CSV Export, Priority & Overdue Tracking — see [Collaborator Pull Request Instructions](./docs/TEAMMATE_PR_INSTRUCTIONS.md))
+- **Lwandile Nonhle Sibanda** — Student ID: `73206` (Statistics Analytics Extensions, Keyword Search & CSV Export, Priority & Overdue Tracking 
 
 --
 
@@ -14,7 +14,7 @@
 - **Metadata Endpoint:** `/info.json`
 - **Statistics Page:** `/statistics.html`
 
-> **Note on Hosting:** Because this project runs a live **Java 21** backend, it is packaged with a multi-stage [`Dockerfile`](./Dockerfile) and [`render.yaml`](./render.yaml) blueprint for one-click deployment to a free public subdomain (e.g., Render, Koyeb, or Railway) with zero external database dependencies.
+> **Note on Hosting:** Because this project runs a live **Java 21** backend, it is packaged with a multi-stage [`Dockerfile`](./Dockerfile) and [`render.yaml`](./render.yaml) blueprint for one-click deployment to a free public subdomain (render) with zero external database dependencies.
 
 ---
 
