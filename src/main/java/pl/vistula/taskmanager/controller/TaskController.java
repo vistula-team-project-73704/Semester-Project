@@ -1,7 +1,10 @@
 package pl.vistula.taskmanager.controller;
 
 import jakarta.validation.Valid;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -36,9 +39,24 @@ public class TaskController {
     public List<TaskResponse> list(
             @RequestParam(required = false) Long categoryId,
             @RequestParam(required = false) Boolean completed,
-            @RequestParam(required = false) Priority priority
+            @RequestParam(required = false) Priority priority,
+            @RequestParam(required = false) String search
     ) {
-        return taskService.getTasks(categoryId, completed, priority);
+        return taskService.getTasks(categoryId, completed, priority, search);
+    }
+
+    @GetMapping(value = "/export/csv", produces = "text/csv")
+    public ResponseEntity<String> exportCsv(
+            @RequestParam(required = false) Long categoryId,
+            @RequestParam(required = false) Boolean completed,
+            @RequestParam(required = false) Priority priority,
+            @RequestParam(required = false) String search
+    ) {
+        String csvContent = taskService.exportTasksAsCsv(categoryId, completed, priority, search);
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"tasks-export.csv\"")
+                .contentType(MediaType.parseMediaType("text/csv"))
+                .body(csvContent);
     }
 
     @GetMapping("/{id}")
