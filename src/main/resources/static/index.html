@@ -76,7 +76,7 @@
             <section class="panel">
                 <h2>Tasks</h2>
                 <div class="filters-bar">
-                    <div>
+                    <div class="filter-search">
                         <label for="filterSearch" class="filter-label">Search</label>
                         <input type="text" id="filterSearch" placeholder="Search title or description..." />
                     </div>
@@ -103,8 +103,10 @@
                             <option value="LOW">Low</option>
                         </select>
                     </div>
-                    <button type="button" id="resetFiltersBtn" class="outline">Reset</button>
-                    <button type="button" id="exportCsvBtn" class="outline">Export CSV</button>
+                    <div class="filter-actions">
+                        <button type="button" id="resetFiltersBtn" class="outline">Reset</button>
+                        <button type="button" id="exportCsvBtn" class="outline">Export CSV</button>
+                    </div>
                 </div>
 
                 <div id="taskList" class="task-list">
@@ -147,4 +149,23 @@
                         <option value="HIGH">High</option>
                     </select>
                 </div>
-                <div class="form-
+                <div class="form-group">
+                    <label for="editTaskDueDate">Due Date</label>
+                    <input type="date" id="editTaskDueDate" />
+                </div>
+            </div>
+            <div class="form-group" style="display:flex;align-items:center;gap:0.5rem;">
+                <input type="checkbox" id="editTaskCompleted" />
+                <label for="editTaskCompleted" style="margin:0;cursor:pointer;">Mark as completed</label>
+            </div>
+            <div class="modal-actions">
+                <button type="button" id="cancelEditBtn" class="outline">Cancel</button>
+                <button type="submit">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
