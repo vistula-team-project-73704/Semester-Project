@@ -5,11 +5,11 @@
 - **Ndayishimiye Birezi Prince** — Student ID: `73704` (Backend Architecture, Java 21 Spring Boot REST API, JSON Cache Storage, Frontend Dashboard, Docker/Deployment Setup, Core Integration Tests)
 - **Lwandile Nonhle Sibanda** — Student ID: `73206` (Statistics Analytics Extensions, Keyword Search & CSV Export, Priority & Overdue Tracking — see [Collaborator Pull Request Instructions](./docs/TEAMMATE_PR_INSTRUCTIONS.md))
 
----
+--
 
 ## Deployed Application
 
-- **Public Application URL:** `https://vistula-task-manager-73704.onrender.com` *(update with your active Render/Koyeb/Railway URL once deployed via [`render.yaml`](./render.yaml) or [`Dockerfile`](./Dockerfile))*
+- **Public Application URL:** `https://semester-project-qbv7.onrender.com/` * deployed via [`render.yaml`](./render.yaml) *
 - **Health Endpoint:** `/api/health`
 - **Metadata Endpoint:** `/info.json`
 - **Statistics Page:** `/statistics.html`
