@@ -195,7 +195,7 @@ Tests verify:
 
 1. Push this repository to GitHub (`vistula-team-project-73704/Semester-Project`).
 2. Create a free **Web Service** on [Render](https://render.com/) (or Koyeb / Railway) connected to the repository — Render detects [`render.yaml`](./render.yaml) and [`Dockerfile`](./Dockerfile) automatically.
-3. Verify the deployed health check at `https://<your-subdomain>/api/health` and update the **Deployed Application** link at the top of this `README.md`.
+3. Verify the deployed health check at `https://semester-project-qbv7.onrender.com/api/health` and update the **Deployed Application** link at the top of this `README.md`.
 
 > **Persistence Note on Free Ephemeral Containers:** While the container is running, all changes are cached in memory and persisted to `DATA_FILE_PATH`. On free-tier container restarts/redeploys without an attached volume, the app cleanly re-initializes the JSON store with seed data on boot.
 
