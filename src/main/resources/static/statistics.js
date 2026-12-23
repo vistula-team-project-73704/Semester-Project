@@ -17,6 +17,66 @@ function escapeHtml(text) {
     return div.innerHTML;
 }
 
+function renderPriorityBreakdown(tasksByPriority, totalTasks) {
+    const container = document.getElementById("priorityBreakdown");
+    const priorities = ["HIGH", "MEDIUM", "LOW"];
+    const counts = tasksByPriority || {};
+
+    container.innerHTML = priorities
+        .map(level => {
+            const count = Number(counts[level] || 0);
+            const pct = totalTasks > 0 ? ((count / totalTasks) * 100).toFixed(1) : "0.0";
+            return `
+                <div class="priority-bar-row">
+                    <div class="priority-bar-label">
+                        <span class="priority-badge ${level}">${level}</span>
+                        <span><strong>${count}</strong> (${pct}%)</span>
+                    </div>
+                    <div class="progress-track">
+                        <div class="progress-fill ${level}" style="width: ${pct}%;"></div>
+                    </div>
+                </div>
+            `;
+        })
+        .join("");
+}
+
+function renderOverdueTasks(overdueTaskList) {
+    const container = document.getElementById("overdueTasksContainer");
+    if (!overdueTaskList || overdueTaskList.length === 0) {
+        container.innerHTML = `<div class="empty-state">No overdue tasks!</div>`;
+        return;
+    }
+
+    const rows = overdueTaskList
+        .map(task => {
+            const priority = task.priority || "MEDIUM";
+            return `
+                <tr>
+                    <td><strong>${escapeHtml(task.title)}</strong></td>
+                    <td><span class="category-pill">${escapeHtml(task.categoryName || "Uncategorized")}</span></td>
+                    <td><span class="priority-badge ${escapeHtml(priority)}">${escapeHtml(priority)}</span></td>
+                    <td><span class="overdue-badge">${escapeHtml(task.dueDate)}</span></td>
+                </tr>
+            `;
+        })
+        .join("");
+
+    container.innerHTML = `
+        <table class="category-stats-table">
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Category</th>
+                    <th>Priority</th>
+                    <th>Due Date</th>
+                </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+        </table>
+    `;
+}
+
 async function loadStatistics(showSuccessToast = false) {
     try {
         refreshBtn.disabled = true;
@@ -32,6 +92,19 @@ async function loadStatistics(showSuccessToast = false) {
         document.getElementById("completedTasks").textContent = stats.completedTasks;
         document.getElementById("incompleteTasks").textContent = stats.incompleteTasks;
         document.getElementById("completionRate").textContent = `${Number(stats.completionPercentage).toFixed(1)}%`;
+
+        const overdueCount = Number(stats.overdueTasks || 0);
+        const overdueEl = document.getElementById("overdueTasks");
+        const overdueCard = document.getElementById("overdueTasksCard");
+        overdueEl.textContent = overdueCount;
+        if (overdueCount > 0) {
+            overdueCard.classList.add("overdue-alert");
+        } else {
+            overdueCard.classList.remove("overdue-alert");
+        }
+
+        renderPriorityBreakdown(stats.tasksByPriority, Number(stats.totalTasks || 0));
+        renderOverdueTasks(stats.overdueTaskList);
 
         const tbody = document.getElementById("categoryStatsBody");
         if (!stats.tasksPerCategory || stats.tasksPerCategory.length === 0) {

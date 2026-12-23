@@ -248,4 +248,69 @@ class TaskManagerApiIntegrationTest {
         mockMvc.perform(delete("/api/tasks/{id}", taskId)).andExpect(status().isNoContent());
         mockMvc.perform(delete("/api/categories/{id}", categoryId)).andExpect(status().isNoContent());
     }
+
+
+    @Test
+    void statisticsTracksOverdueTasksAndPriorityBreakdown() throws Exception {
+        MvcResult catResult = mockMvc.perform(post("/api/categories")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"OverdueTest\"}"))
+                .andExpect(status().isCreated())
+                .andReturn();
+        long categoryId = objectMapper.readTree(catResult.getResponse().getContentAsString()).get("id").asLong();
+
+        // Incomplete past-due HIGH priority task (should count as overdue)
+        String overdueTaskBody = """
+                {
+                  "title": "Overdue High Task",
+                  "description": "Missed deadline",
+                  "categoryId": %d,
+                  "priority": "HIGH",
+                  "dueDate": "2025-01-01"
+                }
+                """.formatted(categoryId);
+
+        MvcResult overdueResult = mockMvc.perform(post("/api/tasks")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(overdueTaskBody))
+                .andExpect(status().isCreated())
+                .andReturn();
+        long overdueTaskId = objectMapper.readTree(overdueResult.getResponse().getContentAsString()).get("id").asLong();
+
+        // Completed past-due task (should NOT count as overdue)
+        String completedPastBody = """
+                {
+                  "title": "Finished Past Task",
+                  "description": "Done already",
+                  "categoryId": %d,
+                  "priority": "LOW",
+                  "dueDate": "2025-01-01"
+                }
+                """.formatted(categoryId);
+
+        MvcResult completedResult = mockMvc.perform(post("/api/tasks")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(completedPastBody))
+                .andExpect(status().isCreated())
+                .andReturn();
+        long completedTaskId = objectMapper.readTree(completedResult.getResponse().getContentAsString()).get("id").asLong();
+
+        mockMvc.perform(patch("/api/tasks/{id}/status", completedTaskId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"completed\":true}"))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/statistics"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.overdueTasks", greaterThanOrEqualTo(1)))
+                .andExpect(jsonPath("$.tasksByPriority.HIGH", greaterThanOrEqualTo(1)))
+                .andExpect(jsonPath("$.tasksByPriority.MEDIUM").exists())
+                .andExpect(jsonPath("$.tasksByPriority.LOW", greaterThanOrEqualTo(1)))
+                .andExpect(jsonPath("$.overdueTaskList").isArray());
+
+        // Clean up
+        mockMvc.perform(delete("/api/tasks/{id}", overdueTaskId)).andExpect(status().isNoContent());
+        mockMvc.perform(delete("/api/tasks/{id}", completedTaskId)).andExpect(status().isNoContent());
+        mockMvc.perform(delete("/api/categories/{id}", categoryId)).andExpect(status().isNoContent());
+    }
 }
