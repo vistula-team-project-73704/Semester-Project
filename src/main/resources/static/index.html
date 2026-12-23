@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Vistula Task Manager — Semester Project</title>
+    <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<div class="container">
+    <header>
+        <div>
+            <h1>Vistula Task Manager</h1>
+            <p class="subtitle">Java 21 Spring Boot REST API with In-Memory Cache &amp; JSON Persistence</p>
+            <div id="healthChip" class="health-chip">
+                <span class="health-dot"></span>
+                <span id="healthText">Connecting to Java API...</span>
+            </div>
+        </div>
+        <nav>
+            <a href="index.html" class="nav-link active">Tasks</a>
+            <a href="statistics.html" class="nav-link">Statistics</a>
+            <a href="/api/health" class="nav-link" target="_blank">Health API</a>
+            <a href="/info.json" class="nav-link" target="_blank">info.json</a>
+        </nav>
+    </header>
+
+    <div id="banner" class="banner"></div>
+
+    <div class="layout-grid">
+        <aside>
+            <section class="panel">
+                <h2>Categories</h2>
+                <form id="categoryForm" class="inline-form">
+                    <input type="text" id="categoryNameInput" placeholder="New category name..." minlength="2" maxlength="50" required />
+                    <button type="submit">Add</button>
+                </form>
+                <div id="categoryList" class="category-list"></div>
+            </section>
+
+            <section class="panel">
+                <h2>Create New Task</h2>
+                <form id="taskForm">
+                    <div class="form-group">
+                        <label for="taskTitle">Title *</label>
+                        <input type="text" id="taskTitle" placeholder="e.g. Write REST API tests" minlength="2" maxlength="120" required />
+                    </div>
+                    <div class="form-group">
+                        <label for="taskDescription">Description</label>
+                        <textarea id="taskDescription" maxlength="500" placeholder="Optional details..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="taskCategory">Category *</label>
+                        <select id="taskCategory" required></select>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="taskPriority">Priority</label>
+                            <select id="taskPriority">
+                                <option value="LOW">Low</option>
+                                <option value="MEDIUM" selected>Medium</option>
+                                <option value="HIGH">High</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="taskDueDate">Due Date</label>
+                            <input type="date" id="taskDueDate" />
+                        </div>
+                    </div>
+                    <button type="submit" style="width:100%;">Create Task</button>
+                </form>
+            </section>
+        </aside>
+
+        <main>
+            <section class="panel">
+                <h2>Tasks</h2>
+                <div class="filters-bar">
+                    <div>
+                        <label for="filterCategory" class="filter-label">Category</label>
+                        <select id="filterCategory">
+                            <option value="all">All Categories</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="filterStatus" class="filter-label">Status</label>
+                        <select id="filterStatus">
+                            <option value="all">All Statuses</option>
+                            <option value="false">Incomplete Only</option>
+                            <option value="true">Completed Only</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="filterPriority" class="filter-label">Priority</label>
+                        <select id="filterPriority">
+                            <option value="all">All Priorities</option>
+                            <option value="HIGH">High</option>
+                            <option value="MEDIUM">Medium</option>
+                            <option value="LOW">Low</option>
+                        </select>
+                    </div>
+                    <button type="button" id="resetFiltersBtn" class="outline">Reset</button>
+                </div>
+
+                <div id="taskList" class="task-list">
+                    <div class="empty-state">Loading tasks from Java backend...</div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <footer>
+        <span>Team: <strong>73704</strong> (Ndayishimiye Birezi Prince) &amp; <strong>73206</strong> (Lwandile Nonhle Sibanda)</span>
+        <span>Vistula University · Team Project – IT</span>
+    </footer>
+</div>
+
+<!-- Edit Task Modal -->
+<div id="editModal" class="modal-backdrop">
+    <div class="modal">
+        <h2 style="margin-bottom:1rem;">Edit Task</h2>
+        <form id="editTaskForm">
+            <input type="hidden" id="editTaskId" />
+            <div class="form-group">
+                <label for="editTaskTitle">Title *</label>
+                <input type="text" id="editTaskTitle" minlength="2" maxlength="120" required />
+            </div>
+            <div class="form-group">
+                <label for="editTaskDescription">Description</label>
+                <textarea id="editTaskDescription" maxlength="500"></textarea>
+            </div>
+            <div class="form-group">
+                <label for="editTaskCategory">Category *</label>
+                <select id="editTaskCategory" required></select>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="editTaskPriority">Priority</label>
+                    <select id="editTaskPriority">
+                        <option value="LOW">Low</option>
+                        <option value="MEDIUM">Medium</option>
+                        <option value="HIGH">High</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="editTaskDueDate">Due Date</label>
+                    <input type="date" id="editTaskDueDate" />
+                </div>
+            </div>
+            <div class="form-group" style="display:flex;align-items:center;gap:0.5rem;">
+                <input type="checkbox" id="editTaskCompleted" />
+                <label for="editTaskCompleted" style="margin:0;cursor:pointer;">Mark as completed</label>
+            </div>
+            <div class="modal-actions">
+                <button type="button" id="cancelEditBtn" class="outline">Cancel</button>
+                <button type="submit">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

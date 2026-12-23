@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Task Statistics — Vistula Task Manager</title>
+    <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<div class="container">
+    <header>
+        <div>
+            <h1>Task Statistics</h1>
+            <p class="subtitle">Live analytics computed by the Java 21 REST API from cached JSON storage</p>
+        </div>
+        <nav>
+            <a href="index.html" class="nav-link">Tasks</a>
+            <a href="statistics.html" class="nav-link active">Statistics</a>
+            <a href="/api/statistics" class="nav-link" target="_blank">Stats JSON</a>
+            <a href="/info.json" class="nav-link" target="_blank">info.json</a>
+        </nav>
+    </header>
+
+    <div id="banner" class="banner"></div>
+
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1.25rem;">
+        <p class="subtitle">Data endpoint: <code>GET /api/statistics</code></p>
+        <button type="button" id="refreshStatsBtn">Refresh Statistics</button>
+    </div>
+
+    <section class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-value" id="totalTasks">-</div>
+            <div class="stat-label">Total Tasks</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value" id="completedTasks">-</div>
+            <div class="stat-label">Completed Tasks</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value" id="incompleteTasks">-</div>
+            <div class="stat-label">Incomplete Tasks</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value" id="completionRate">-</div>
+            <div class="stat-label">Completion Rate</div>
+        </div>
+    </section>
+
+    <section class="panel">
+        <h2>Tasks per Category</h2>
+        <table class="category-stats-table">
+            <thead>
+                <tr>
+                    <th>Category</th>
+                    <th>Total Tasks</th>
+                    <th>Completed</th>
+                    <th>Remaining</th>
+                </tr>
+            </thead>
+            <tbody id="categoryStatsBody">
+                <tr><td colspan="4" style="color:var(--muted);">Loading statistics...</td></tr>
+            </tbody>
+        </table>
+    </section>
+
+    <footer>
+        <span>Team: <strong>73704</strong> (Ndayishimiye Birezi Prince) &amp; <strong>73206</strong> (Lwandile Nonhle Sibanda)</span>
+        <span>Vistula University · Team Project – IT</span>
+    </footer>
+</div>
+
+<script src="statistics.js"></script>
+</body>
+</html>
